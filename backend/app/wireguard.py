@@ -75,20 +75,12 @@ def _detect_lan_info() -> tuple[str, str]:
 
 
 def _kv_get(key: str, default: Any) -> Any:
-    row = db.query_one("SELECT value FROM kv WHERE key=?", (key,))
-    if not row:
-        return default
-    try:
-        return json.loads(row["value"])
-    except Exception:
-        return default
+    val = db.get_setting(key, None)
+    return default if val is None else val
 
 
 def _kv_set(key: str, val: Any) -> None:
-    db.execute(
-        "INSERT INTO kv(key, value) VALUES(?, ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
-        (key, json.dumps(val, ensure_ascii=False)),
-    )
+    db.set_setting(key, val)
 
 
 def get_config() -> dict[str, Any]:

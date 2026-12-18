@@ -1,5 +1,5 @@
-# 第一阶段：构建 Vue 3 前端
-FROM node:22-alpine AS web
+# 第一阶段：构建 Vue 3 前端（使用宿主机原生架构构建静态产物，避免 ARM64 QEMU 模拟编译耗时）
+FROM --platform=$BUILDPLATFORM node:22-alpine AS web
 WORKDIR /web
 COPY frontend/package*.json ./
 RUN npm ci --no-audit --no-fund || npm install --no-audit --no-fund

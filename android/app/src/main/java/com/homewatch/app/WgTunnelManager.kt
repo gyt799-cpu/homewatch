@@ -58,13 +58,14 @@ object WgTunnelManager {
             val parsed = Config.parse(BufferedReader(StringReader(confText.trim())))
             val origIf = parsed.getInterface()
 
-            // 重建 Interface，追加 includeApplication(packageName) 实现应用内隔离
+            // 不再使用 includeApplication：
+            // 1) Android WebView 网络进程与系统 MediaPlayer（HLS 回放）可能运行在独立 UID，限定单应用会拦截其流量；
+            // 2) 配置的 AllowedIPs 本身仅包含家庭内网段（如 192.168.4.0/24, 10.88.0.0/24），已天然实现分流，不会影响微信/抖音等外网软件。
             val ifBuilder = Interface.Builder()
                 .addAddresses(origIf.addresses)
                 .addDnsServers(origIf.dnsServers)
                 .addDnsSearchDomains(origIf.dnsSearchDomains)
                 .setKeyPair(origIf.keyPair)
-                .includeApplication(context.applicationContext.packageName)
 
             origIf.listenPort.ifPresent { ifBuilder.setListenPort(it) }
             // 默认使用 1280 MTU，兼容国内 5G / IPv6 网络避免握手成功但大包卡死

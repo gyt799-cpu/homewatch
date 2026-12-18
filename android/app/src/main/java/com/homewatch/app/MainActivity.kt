@@ -31,6 +31,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.net.InetSocketAddress
@@ -304,7 +305,21 @@ class MainActivity : AppCompatActivity() {
             val res = WgTunnelManager.connect(this@MainActivity, currentConfig.wgConf)
             if (res.isSuccess) {
                 updateBadge("● WG 已加密", true)
-                loadTargetUrl(pickPrimaryUrl())
+                // 等待系统路由表与 WebView 网络栈同步新创建的 tun0 接口
+                delay(450)
+                val target = pickPrimaryUrl()
+                if (probeTcpReachable(target, timeoutMs = 3500)) {
+                    loadTargetUrl(target)
+                } else {
+                    // 若 192.168.x.x 暂不可达，自动尝试通过 WireGuard 服务端自身隧道 IP（10.88.0.1）访问
+                    val fallback = buildWgGatewayFallbackUrl(target)
+                    if (fallback != null && probeTcpReachable(fallback, timeoutMs = 3000)) {
+                        loadTargetUrl(fallback)
+                    } else {
+                        hideLoading()
+                        loadTargetUrl(target)
+                    }
+                }
             } else {
                 hideLoading()
                 updateBadge("● 隧道失败", false)
@@ -415,6 +430,17 @@ class MainActivity : AppCompatActivity() {
                 false
             }
         }
+
+    private fun buildWgGatewayFallbackUrl(urlStr: String): String? {
+        return try {
+            val uri = Uri.parse(urlStr)
+            val scheme = uri.scheme ?: "https"
+            val port = if (uri.port > 0) ":${uri.port}" else ""
+            "$scheme://10.88.0.1$port"
+        } catch (_: Exception) {
+            null
+        }
+    }
 
     private fun isPrivateLanHost(host: String): Boolean {
         if (host.isBlank()) return false

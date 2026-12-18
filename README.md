@@ -56,6 +56,7 @@ services:
     environment:
       - TZ=Asia/Shanghai
       - HW_PORT=8099
+      - HW_HTTPS_PORT=8443
       - HW_ADMIN_USER=admin
       - HW_ADMIN_PASSWORD=admin
       - HW_RETENTION_DAYS=7
@@ -99,6 +100,7 @@ docker compose -f docker-compose.build.yml up -d --build
 | 变量名 | 默认值 | 说明 |
 | --- | --- | --- |
 | `HW_PORT` | `8099` | HTTP 服务监听端口 |
+| `HW_HTTPS_PORT` | `8443` | 内置自签名 HTTPS 服务监听端口（用于语音对讲，冲突自动顺延；设为 `0` 关闭） |
 | `HW_ADMIN_USER` | `admin` | 首次启动创建的管理员用户名 |
 | `HW_ADMIN_PASSWORD` | `admin` | 首次启动创建的管理员密码 |
 | `HW_DATA_DIR` | `/data` | SQLite 数据库、自签名证书与密钥存放目录 |

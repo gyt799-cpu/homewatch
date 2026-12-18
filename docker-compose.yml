@@ -19,6 +19,8 @@ services:
       - TZ=Asia/Shanghai
       # 监听 HTTP 端口（host 模式下修改此处即可换端口）
       - HW_PORT=8099
+      # 内置 HTTPS 端口（自动生成自签名证书，供语音对讲使用；端口冲突会自动顺延，设为 0 关闭）
+      - HW_HTTPS_PORT=8443
       # 首次启动默认管理员账号密码（登录网页后可在「设置」修改，并可创建普通控制账号）
       - HW_ADMIN_USER=admin
       - HW_ADMIN_PASSWORD=admin

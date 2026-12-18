@@ -4,6 +4,21 @@
 
 所有设备均在网页后台直接填写地址与账号密码即可接入，无需手写 YAML 配置文件。
 
+## 界面预览
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/01-dashboard.jpg" width="210" alt="首页总览" /><br /><sub>首页总览（天气 · 爱快 · 飞牛 NAS）</sub></td>
+    <td align="center"><img src="docs/screenshots/02-smarthome-lights.jpg" width="210" alt="全屋灯光与灯带调光色温" /><br /><sub>全屋灯光与灯带亮度/色温控制</sub></td>
+    <td align="center"><img src="docs/screenshots/03-webrtc-intercom.jpg" width="210" alt="WebRTC 实时直播与语音对讲" /><br /><sub>WebRTC 实时直播与双向语音对讲</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/04-playback-timeline.jpg" width="210" alt="竖向时间轴丝滑回放" /><br /><sub>仿 Frigate 竖向时间轴拖动红线回放</sub></td>
+    <td align="center"><img src="docs/screenshots/05-devices-admin.jpg" width="210" alt="网页后台设备管理" /><br /><sub>网页后台一键添加设备</sub></td>
+    <td></td>
+  </tr>
+</table>
+
 ## 核心特性
 
 - **Frigate 监控全功能**：
@@ -17,6 +32,7 @@
 - **爱快（iKuai）软路由（支持 v3 / v4 API）**：CPU、内存、温度、实时上下行网速、连接数、在线终端数与运行状态。
 - **飞牛 NAS（fnOS / 任意 Linux）**：通过 SSH 自动采集 CPU、内存、温度（CPU / 硬盘）、实时网速、存储与 Docker 运行状态。
 - **独立城市天气**：输入任意国内城市（支持县/区/旗）即刻显示实时天气与 4 日预报。
+- **内置 HTTP + HTTPS 双协议同时运行**：单个容器默认同时开启 HTTP（`8099`）与自动自签名 HTTPS（`8443`，冲突自动顺延 `8444`），局域网日常直连免证书弹窗，需要语音对讲时一键切换内置 HTTPS 即可调用麦克风。
 - **多账号权限管理**：区分**管理员账号**（可增删/定制设备与管理账号）与**普通账号**（仅查看监控与控制家电，不可删改设备），所有凭据经 Fernet 加密持久化在 SQLite。
 
 ---

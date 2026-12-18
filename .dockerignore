@@ -1,4 +1,5 @@
 .git
+docs
 data
 backend/.venv
 backend/data

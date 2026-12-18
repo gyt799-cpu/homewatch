@@ -67,7 +67,8 @@ object WgTunnelManager {
                 .includeApplication(context.applicationContext.packageName)
 
             origIf.listenPort.ifPresent { ifBuilder.setListenPort(it) }
-            origIf.mtu.ifPresent { ifBuilder.setMtu(it) }
+            // 默认使用 1280 MTU，兼容国内 5G / IPv6 网络避免握手成功但大包卡死
+            ifBuilder.setMtu(origIf.mtu.orElse(1280))
 
             val scopedConfig = Config.Builder()
                 .setInterface(ifBuilder.build())
@@ -82,7 +83,7 @@ object WgTunnelManager {
             } else {
                 Result.failure(IllegalStateException("隧道状态异常: $state"))
             }
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             Result.failure(e)
         }
     }
@@ -96,7 +97,7 @@ object WgTunnelManager {
             val state = b.setState(tunnel, Tunnel.State.DOWN, null)
             currentState = state
             Result.success(Unit)
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             Result.failure(e)
         }
     }

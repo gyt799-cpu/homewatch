@@ -215,6 +215,8 @@ def _ensure_nat(subnet: str) -> None:
     except OSError:
         pass
     rules = [
+        (["-C", "INPUT", "-i", WG_IFACE, "-j", "ACCEPT"],
+         ["-I", "INPUT", "1", "-i", WG_IFACE, "-j", "ACCEPT"]),
         (["-t", "nat", "-C", "POSTROUTING", "-s", subnet, "-j", "MASQUERADE"],
          ["-t", "nat", "-A", "POSTROUTING", "-s", subnet, "-j", "MASQUERADE"]),
         (["-C", "FORWARD", "-i", WG_IFACE, "-j", "ACCEPT"],
@@ -262,6 +264,8 @@ def apply_runtime() -> tuple[bool, str]:
     if code != 0:
         return False, f"应用 WireGuard 配置失败：{err}"
 
+    # 兼容 5G 移动网络与 IPv6 PPPoE，固定 MTU=1280 防止大包（TLS 证书/网页资源）静默丢包
+    _run(["ip", "link", "set", "dev", WG_IFACE, "mtu", "1280"])
     code, _, err = _run(["ip", "link", "set", "up", "dev", WG_IFACE])
     if code != 0:
         return False, f"启用 wg0 网卡失败：{err}"
@@ -371,6 +375,7 @@ def export_peer(peer_id: str) -> dict[str, Any] | None:
         "[Interface]",
         f"PrivateKey = {priv}",
         f"Address = {peer['ip']}/32",
+        "MTU = 1280",
     ]
     if cfg.get("dns"):
         conf_lines.append(f"DNS = {cfg['dns']}")

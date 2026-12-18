@@ -184,6 +184,22 @@ class MainActivity : AppCompatActivity() {
                 super.onPageFinished(view, url)
                 hideLoading()
             }
+
+            override fun onReceivedError(
+                view: WebView?,
+                request: WebResourceRequest?,
+                error: android.webkit.WebResourceError?
+            ) {
+                super.onReceivedError(view, request, error)
+                if (request?.isForMainFrame == true) {
+                    hideLoading()
+                    Toast.makeText(
+                        this@MainActivity,
+                        "页面加载失败：${error?.description ?: "连接超时"}，可点右下角菜单重试或切换地址",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
         }
 
         webView.webChromeClient = object : WebChromeClient() {

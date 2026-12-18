@@ -9,14 +9,10 @@ services:
     # 1) 自动原生支持局域网设备访问 + IPv4/IPv6 双栈 WireGuard 远程安全访问
     # 2) 内置 HTTP (8099)、HTTPS 语音对讲 (8443/8444) 与 WireGuard (UDP 51820) 全部开箱即用
     network_mode: host
-    # 启用内置 WireGuard 远程安全隧道所需权限（若不需要远程访问可删掉 cap_add 与 sysctls）
+    # 启用内置 WireGuard 远程安全隧道所需权限（host 网络模式下无需也不能写 sysctls）
     cap_add:
       - NET_ADMIN
       - SYS_MODULE
-    sysctls:
-      - net.ipv4.ip_forward=1
-      - net.ipv4.conf.all.src_valid_mark=1
-      - net.ipv6.conf.all.forwarding=1
     volumes:
       - ./data:/data
     environment:

@@ -1,0 +1,17 @@
+# 从本地源码构建并启动：docker compose -f docker-compose.build.yml up -d --build
+services:
+  homewatch:
+    build: .
+    image: homewatch:latest
+    container_name: homewatch
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./data:/data
+    environment:
+      - TZ=Asia/Shanghai
+      - HW_PORT=8099
+      - HW_ADMIN_USER=admin
+      - HW_ADMIN_PASSWORD=admin
+      - HW_RETENTION_DAYS=7
+      - HW_METRIC_SAVE_INTERVAL=30

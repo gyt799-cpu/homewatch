@@ -1,0 +1,30 @@
+# HomeWatch 一键部署 Compose（适配飞牛 fnOS / 群晖 / 威联通 / 任意 Linux Docker）
+# 飞牛部署：打开 Docker -> Compose -> 新增项目 -> 直接复制粘贴本文件 -> 启动
+services:
+  homewatch:
+    image: ghcr.io/gyt799-cpu/homewatch:latest
+    container_name: homewatch
+    restart: unless-stopped
+    # 推荐在飞牛/群晖等 NAS 使用 host 网络模式：
+    # 1) 可直接访问局域网与同宿主机上的 Frigate / Home Assistant / 爱快 / SSH
+    # 2) 内置 HTTPS 语音对讲端口（默认 8443，冲突自动顺延 8444）自动可用
+    network_mode: host
+    # 若需改用 bridge 模式，请注释上面 network_mode: host 并取消下面 ports 注释：
+    # ports:
+    #   - "8099:8099"
+    #   - "8443:8443"
+    volumes:
+      - ./data:/data
+    environment:
+      - TZ=Asia/Shanghai
+      # 监听 HTTP 端口（host 模式下修改此处即可换端口）
+      - HW_PORT=8099
+      # 首次启动默认管理员账号密码（登录网页后可在「设置」修改，并可创建普通控制账号）
+      - HW_ADMIN_USER=admin
+      - HW_ADMIN_PASSWORD=admin
+      # 历史曲线保留天数
+      - HW_RETENTION_DAYS=7
+      # 历史指标写库最小间隔（秒）
+      - HW_METRIC_SAVE_INTERVAL=30
+      # 可选：自定义加密/签名密钥（不填会自动在 /data/secret.key 生成并持久化）
+      # - HW_SECRET_KEY=replace-with-your-random-secret

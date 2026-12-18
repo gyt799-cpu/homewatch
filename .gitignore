@@ -1,0 +1,24 @@
+# Python
+backend/.venv/
+backend/data/
+backend/static/
+__pycache__/
+*.py[cod]
+
+# Node
+frontend/node_modules/
+frontend/dist/
+
+# Data & secrets
+data/
+*.db
+*.db-shm
+*.db-wal
+secret.key
+.env
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

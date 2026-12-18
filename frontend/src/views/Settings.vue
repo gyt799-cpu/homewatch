@@ -2,6 +2,7 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import Icon from '../components/Icon.vue'
 import Modal from '../components/Modal.vue'
+import WireGuardCard from '../components/WireGuardCard.vue'
 import { api, store, toast } from '../api'
 
 const isAdmin = computed(() => store.role === 'admin')
@@ -130,6 +131,9 @@ onMounted(async () => {
     </div>
 
     <div class="grid grid-2">
+      <!-- 内置 WireGuard 远程安全访问（仅管理员可见，跨两栏） -->
+      <WireGuardCard v-if="isAdmin" />
+
       <!-- 账号与权限管理（仅管理员可见） -->
       <div v-if="isAdmin" class="card">
         <div class="row mb">

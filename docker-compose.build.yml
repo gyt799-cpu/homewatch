@@ -1,4 +1,4 @@
-# 从本地源码构建并启动：docker compose -f docker-compose.build.yml up -d --build
+# 从本地源码构建并启动（含内置 WireGuard）：docker compose -f docker-compose.build.yml up -d --build
 services:
   homewatch:
     build: .
@@ -6,12 +6,20 @@ services:
     container_name: homewatch
     restart: unless-stopped
     network_mode: host
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE
+    sysctls:
+      - net.ipv4.ip_forward=1
+      - net.ipv4.conf.all.src_valid_mark=1
+      - net.ipv6.conf.all.forwarding=1
     volumes:
       - ./data:/data
     environment:
       - TZ=Asia/Shanghai
       - HW_PORT=8099
       - HW_HTTPS_PORT=8443
+      - HW_WG_PORT=51820
       - HW_ADMIN_USER=admin
       - HW_ADMIN_PASSWORD=admin
       - HW_RETENTION_DAYS=7

@@ -1,0 +1,103 @@
+package com.homewatch.app
+
+import android.content.Context
+import android.content.Intent
+import com.wireguard.android.backend.GoBackend
+import com.wireguard.android.backend.Tunnel
+import com.wireguard.config.Config
+import com.wireguard.config.Interface
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.BufferedReader
+import java.io.StringReader
+
+/**
+ * 内嵌 WireGuard 隧道管理器（进程级单例，防止页面重建时断连）。
+ * 默认启用分应用代理（includeApplication = com.homewatch.app），
+ * 仅 HomeWatch App 自身流量走 WireGuard 隧道，不影响手机其他软件。
+ */
+object WgTunnelManager {
+
+    private var backend: GoBackend? = null
+    @Volatile
+    private var currentState: Tunnel.State = Tunnel.State.DOWN
+    private var stateListener: ((Tunnel.State) -> Unit)? = null
+
+    private val tunnel = object : Tunnel {
+        override fun getName(): String = "homewatch"
+
+        override fun onStateChange(newState: Tunnel.State) {
+            currentState = newState
+            stateListener?.invoke(newState)
+        }
+    }
+
+    @Synchronized
+    private fun ensureBackend(context: Context): GoBackend {
+        return backend ?: GoBackend(context.applicationContext).also { backend = it }
+    }
+
+    fun setStateListener(listener: ((Tunnel.State) -> Unit)?) {
+        stateListener = listener
+    }
+
+    /**
+     * 检查系统 VPN 权限；若返回非 null，需要通过 Activity 启动该 Intent 申请授权。
+     */
+    fun prepareVpn(context: Context): Intent? {
+        return GoBackend.VpnService.prepare(context.applicationContext)
+    }
+
+    fun isUp(): Boolean = currentState == Tunnel.State.UP
+
+    /**
+     * 拉起 WireGuard 隧道，并强制限定仅代理本 App。
+     */
+    suspend fun connect(context: Context, confText: String): Result<Unit> = withContext(Dispatchers.IO) {
+        try {
+            val parsed = Config.parse(BufferedReader(StringReader(confText.trim())))
+            val origIf = parsed.getInterface()
+
+            // 重建 Interface，追加 includeApplication(packageName) 实现应用内隔离
+            val ifBuilder = Interface.Builder()
+                .addAddresses(origIf.addresses)
+                .addDnsServers(origIf.dnsServers)
+                .addDnsSearchDomains(origIf.dnsSearchDomains)
+                .setKeyPair(origIf.keyPair)
+                .includeApplication(context.applicationContext.packageName)
+
+            origIf.listenPort.ifPresent { ifBuilder.setListenPort(it) }
+            origIf.mtu.ifPresent { ifBuilder.setMtu(it) }
+
+            val scopedConfig = Config.Builder()
+                .setInterface(ifBuilder.build())
+                .addPeers(parsed.peers)
+                .build()
+
+            val b = ensureBackend(context)
+            val state = b.setState(tunnel, Tunnel.State.UP, scopedConfig)
+            currentState = state
+            if (state == Tunnel.State.UP) {
+                Result.success(Unit)
+            } else {
+                Result.failure(IllegalStateException("隧道状态异常: $state"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    /**
+     * 断开 WireGuard 隧道。
+     */
+    suspend fun disconnect(context: Context): Result<Unit> = withContext(Dispatchers.IO) {
+        try {
+            val b = ensureBackend(context)
+            val state = b.setState(tunnel, Tunnel.State.DOWN, null)
+            currentState = state
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+}

@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F1F5F9"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="HomeWatch 连接设置"
+            android:textColor="#0F172A"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="16dp"
+            android:text="内嵌 WireGuard 加密隧道 · 扫码即可一键导入家庭地址与密钥"
+            android:textColor="#475569"
+            android:textSize="13sp" />
+
+        <!-- 一键导入按钮组 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="14dp">
+
+            <Button
+                android:id="@+id/btnScanQr"
+                android:layout_width="0dp"
+                android:layout_height="46dp"
+                android:layout_weight="1"
+                android:text="扫码一键导入"
+                android:textSize="13sp" />
+
+            <Button
+                android:id="@+id/btnPickFile"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="0dp"
+                android:layout_height="46dp"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:text="导入 .conf"
+                android:textSize="13sp" />
+
+            <Button
+                android:id="@+id/btnPaste"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="0dp"
+                android:layout_height="46dp"
+                android:layout_marginStart="8dp"
+                android:layout_weight="0.85"
+                android:text="粘贴"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="HomeWatch 访问地址（推荐内置 HTTPS 端口，支持语音对讲）"
+            android:textColor="#334155"
+            android:textSize="12.5sp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/etHomeUrl"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="12dp"
+            android:background="#FFFFFF"
+            android:hint="https://192.168.4.12:8444"
+            android:inputType="textUri"
+            android:paddingHorizontal="12dp"
+            android:singleLine="true"
+            android:textColor="#0F172A"
+            android:textSize="14sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="局域网直连探测地址（可选，在家连 Wi-Fi 时自动免隧道直连）"
+            android:textColor="#334155"
+            android:textSize="12.5sp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/etLanUrl"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="12dp"
+            android:background="#FFFFFF"
+            android:hint="http://192.168.4.12:8099"
+            android:inputType="textUri"
+            android:paddingHorizontal="12dp"
+            android:singleLine="true"
+            android:textColor="#0F172A"
+            android:textSize="14sp" />
+
+        <CheckBox
+            android:id="@+id/cbAutoTunnel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            android:checked="true"
+            android:text="外网自动拉起内置 WireGuard 隧道（仅代理本 App，不影响其他软件）"
+            android:textColor="#1E293B"
+            android:textSize="13sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="WireGuard 配置内容（扫码/导入后自动填充，仅保存在本机）"
+            android:textColor="#334155"
+            android:textSize="12.5sp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/etWgConf"
+            android:layout_width="match_parent"
+            android:layout_height="180dp"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="18dp"
+            android:background="#FFFFFF"
+            android:fontFamily="monospace"
+            android:gravity="top|start"
+            android:hint="[Interface]\nPrivateKey = ...\nAddress = 10.88.0.2/32\n\n[Peer]\nPublicKey = ...\nAllowedIPs = 192.168.4.0/24\nEndpoint = home.example.com:51820"
+            android:inputType="textMultiLine"
+            android:padding="12dp"
+            android:textColor="#0F172A"
+            android:textSize="12sp" />
+
+        <Button
+            android:id="@+id/btnSave"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:text="保存并进入 HomeWatch"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+</ScrollView>

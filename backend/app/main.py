@@ -10,7 +10,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import config
+from . import config, wireguard
 from .api import router
 from .config import DATA_DIR, HTTPS_PORT, STATIC_DIR
 from .db import init_db
@@ -53,6 +53,7 @@ async def lifespan(app_inst: FastAPI):
                 log.info("已同时启动 HTTPS 服务（端口 %s），用于 WebRTC 实时语音对讲", port)
             except Exception as e:  # noqa: BLE001
                 log.warning("启动内置 HTTPS 服务失败（不影响 HTTP 使用）: %s", e)
+    wireguard.startup()
     try:
         yield
     finally:

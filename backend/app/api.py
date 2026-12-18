@@ -14,7 +14,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response, WebSoc
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
-from . import alerts, config, db
+from . import alerts, config, db, wireguard
 from .weather import WeatherError, fetch_weather, geocode
 from .drivers import DRIVERS, DriverError
 from .drivers.frigate import FrigateDriver
@@ -965,4 +965,53 @@ async def test_channel(body: ChannelIn, _: str = admin_dep):
         await send(body.type, body.config, "HomeWatch 测试通知", "如果你收到这条消息，说明通知渠道配置正确。", "info")
     except Exception as e:  # noqa: BLE001
         return {"ok": False, "error": str(e)}
+    return {"ok": True}
+
+
+# ====================== 内置 WireGuard 远程安全访问 ======================
+class WgConfigIn(BaseModel):
+    enabled: bool | None = None
+    endpoint: str | None = None
+    listen_port: int | None = None
+    address: str | None = None
+    allowed_ips: str | None = None
+    dns: str | None = None
+    home_url: str | None = None
+    lan_url: str | None = None
+
+
+class WgPeerIn(BaseModel):
+    name: str = ""
+
+
+@router.get("/wg/status")
+def wg_status(_: str = admin_dep):
+    return wireguard.get_status()
+
+
+@router.put("/wg/config")
+def wg_update_config(body: WgConfigIn, _: str = admin_dep):
+    return wireguard.update_config(body.model_dump(exclude_none=True))
+
+
+@router.post("/wg/peers")
+def wg_create_peer(body: WgPeerIn, _: str = admin_dep):
+    try:
+        return wireguard.create_peer(body.name)
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+
+
+@router.get("/wg/peers/{peer_id}/export")
+def wg_export_peer(peer_id: str, _: str = admin_dep):
+    res = wireguard.export_peer(peer_id)
+    if not res:
+        raise HTTPException(404, "设备不存在")
+    return res
+
+
+@router.delete("/wg/peers/{peer_id}")
+def wg_delete_peer(peer_id: str, _: str = admin_dep):
+    if not wireguard.delete_peer(peer_id):
+        raise HTTPException(404, "设备不存在")
     return {"ok": True}
